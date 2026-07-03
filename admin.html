@@ -35,6 +35,12 @@
 </head>
 <body class="bg-[#0f0f1a] text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
 
+    <!-- Custom Toast Notification Box (Replaces alerts) -->
+    <div id="customToast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 border border-purple-500/30 text-white rounded-xl shadow-2xl p-4 flex items-center gap-3 max-w-md">
+        <span id="toastIcon" class="text-purple-400 text-lg"><i class="fa-solid fa-circle-info"></i></span>
+        <p id="toastMessage" class="text-sm font-semibold"></p>
+    </div>
+
     <!-- Top Navigation / Header -->
     <header class="border-b border-purple-900/40 bg-[#141424]/90 sticky top-0 z-50 backdrop-blur">
         <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
@@ -62,8 +68,41 @@
     <!-- App Container -->
     <main class="flex-grow max-w-7xl w-full mx-auto p-4 flex flex-col gap-6">
 
-        <!-- Role Selection Screen (Initially Visible) -->
-        <section id="roleSelectScreen" class="flex-grow flex flex-col justify-center items-center py-12">
+        <!-- Custom Firebase Config Panel (Visible when config is missing on GitHub Pages) -->
+        <section id="configSetupScreen" class="hidden flex-grow flex flex-col justify-center items-center py-12 px-4">
+            <div class="bg-[#141426] border border-purple-500/30 rounded-2xl p-8 max-w-xl w-full shadow-2xl animate-fade-in">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-purple-500/10 text-purple-400 rounded-full flex items-center justify-center text-3xl mx-auto mb-3">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold">Firebase Setup Wizard</h2>
+                    <p class="text-gray-400 text-sm mt-1">To host this on GitHub Pages, please connect your free Google Firebase Firestore database.</p>
+                </div>
+
+                <div class="bg-[#0f0f1a] p-4 rounded-xl border border-gray-800 text-xs text-gray-400 mb-6 space-y-2">
+                    <p class="font-bold text-gray-300"><i class="fa-solid fa-circle-info text-purple-400 mr-1"></i> Setup Steps:</p>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>Create a free project on the <a href="https://console.firebase.google.com/" target="_blank" class="text-purple-400 underline">Firebase Console</a></li>
+                        <li>Enable <strong>Anonymous Authentication</strong> in the authentication dashboard</li>
+                        <li>Create a <strong>Cloud Firestore</strong> database in test/open mode</li>
+                        <li>Register a Web App, copy the configuration object, and paste it below!</li>
+                    </ol>
+                </div>
+
+                <form id="configForm" onsubmit="saveCustomFirebaseConfig(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-300 mb-1.5">Paste Firebase Configuration Object (JSON)</label>
+                        <textarea id="firebaseConfigInput" rows="7" required class="w-full bg-[#0f0f1a] border border-gray-800 rounded-xl p-3 text-xs text-gray-300 focus:border-purple-500 focus:outline-none font-mono" placeholder='{&#10;  "apiKey": "AIzaSy...",&#10;  "authDomain": "...",&#10;  "projectId": "...",&#10;  "storageBucket": "...",&#10;  "messagingSenderId": "...",&#10;  "appId": "..."&#10;}'></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 bg-purple-600 hover:bg-purple-500 text-white font-extrabold rounded-xl transition-all shadow-lg shadow-purple-500/20 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i> Initialize Application
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Role Selection Screen (Initially Visible once Configured) -->
+        <section id="roleSelectScreen" class="hidden flex-grow flex flex-col justify-center items-center py-12">
             <div class="text-center max-w-2xl mb-8">
                 <span class="px-3 py-1 text-xs font-semibold tracking-wider uppercase text-purple-400 bg-purple-950/50 rounded-full border border-purple-800/30">Active Learning Activity</span>
                 <h2 class="text-4xl font-extrabold mt-3 mb-4 tracking-tight">Reinforce Python Fundamentals in Real-Time!</h2>
@@ -111,15 +150,15 @@
                         <span class="text-purple-400"><i class="fa-solid fa-chalkboard-user"></i></span> Classroom Command Lobby
                     </h2>
                     <p class="text-gray-400 mt-1">Project this screen! Students can join using the unique link below.</p>
-                    <div class="mt-4 flex items-center gap-3 bg-[#0f0f1a] border border-gray-800 p-2.5 rounded-xl max-w-xl">
+                    <div class="mt-4 flex items-center gap-3 bg-[#0f0f1a] border border-gray-800 p-2.5 rounded-xl max-w-xl w-full">
                         <span class="text-xs text-purple-400 font-mono">JOIN LINK:</span>
                         <input id="joinUrlInput" type="text" readonly class="bg-transparent text-sm text-gray-300 focus:outline-none flex-grow font-mono" value="">
-                        <button onclick="copyJoinUrl()" class="px-3 py-1.5 bg-purple-900/50 hover:bg-purple-800 text-purple-200 rounded-lg text-xs font-semibold transition-all">
-                            <i class="fa-regular fa-copy"></i> Copy
+                        <button onclick="copyJoinUrl()" class="px-3 py-1.5 bg-purple-900/50 hover:bg-purple-800 text-purple-200 rounded-lg text-xs font-semibold transition-all shrink-0">
+                            <i class="fa-regular fa-copy"></i> Copy Link
                         </button>
                     </div>
                 </div>
-                <div class="flex gap-4 w-full md:w-auto">
+                <div class="flex gap-4 w-full md:w-auto shrink-0">
                     <button id="startGameBtn" onclick="startClassroomGame()" class="flex-grow md:flex-none px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold rounded-xl shadow-lg shadow-emerald-500/20 transition-all text-lg flex items-center justify-center gap-2">
                         <i class="fa-solid fa-play"></i> Start Class Battle!
                     </button>
@@ -261,24 +300,24 @@
         </section>
 
         <!-- TEACHER LIVE GAMEPLAY DASHBOARD (Main Arena) -->
-        <section id="teacherGameScreen" class="hidden flex-col gap-6">
+        <section id="teacherGameScreen" class="hidden flex-col gap-6 animate-fade-in">
             <!-- Game stats banner -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-[#141426] border border-purple-900/30 rounded-2xl p-4 text-center">
                 <div class="border-r border-purple-900/20">
                     <span class="text-xs text-gray-400 block uppercase">Time Remaining</span>
-                    <span id="gameTimer" class="retro-font text-2xl text-yellow-400 font-bold block mt-1">05:00</span>
+                    <span id="gameTimer" class="retro-font text-xl md:text-2xl text-yellow-400 font-bold block mt-1">05:00</span>
                 </div>
                 <div class="border-r border-purple-900/20">
                     <span class="text-xs text-gray-400 block uppercase">Blue Pyramids HP</span>
-                    <span id="blueHp" class="retro-font text-2xl text-blue-400 font-bold block mt-1">100/100</span>
+                    <span id="blueHp" class="retro-font text-xl md:text-2xl text-blue-400 font-bold block mt-1">100/100</span>
                 </div>
                 <div class="border-r border-purple-900/20">
                     <span class="text-xs text-gray-400 block uppercase">Red Pyramids HP</span>
-                    <span id="redHp" class="retro-font text-2xl text-red-400 font-bold block mt-1">100/100</span>
+                    <span id="redHp" class="retro-font text-xl md:text-2xl text-red-400 font-bold block mt-1">100/100</span>
                 </div>
                 <div>
                     <span class="text-xs text-gray-400 block uppercase">Total Submissions</span>
-                    <span id="totalSubmissions" class="retro-font text-2xl text-purple-400 font-bold block mt-1">0</span>
+                    <span id="totalSubmissions" class="retro-font text-xl md:text-2xl text-purple-400 font-bold block mt-1">0</span>
                 </div>
             </div>
 
@@ -295,7 +334,7 @@
                     <!-- Left Blue Tower Base -->
                     <div class="absolute left-4 top-1/2 -translate-y-1/2 text-center z-10">
                         <div class="w-16 h-24 bg-gradient-to-t from-blue-900 to-blue-500 rounded-lg flex flex-col justify-center items-center shadow-lg shadow-blue-500/20 border-2 border-blue-400">
-                            <span class="text-xs font-bold text-white uppercase tracking-tight">BLUE</span>
+                            <span class="text-[10px] font-bold text-white uppercase tracking-tight">BLUE</span>
                             <i class="fa-solid fa-fort-awesome text-3xl mt-1 text-white"></i>
                         </div>
                     </div>
@@ -303,13 +342,13 @@
                     <!-- Right Red Tower Base -->
                     <div class="absolute right-4 top-1/2 -translate-y-1/2 text-center z-10">
                         <div class="w-16 h-24 bg-gradient-to-t from-red-900 to-red-500 rounded-lg flex flex-col justify-center items-center shadow-lg shadow-red-500/20 border-2 border-red-400">
-                            <span class="text-xs font-bold text-white uppercase tracking-tight">RED</span>
+                            <span class="text-[10px] font-bold text-white uppercase tracking-tight">RED</span>
                             <i class="fa-solid fa-skull-crossbones text-3xl mt-1 text-white"></i>
                         </div>
                     </div>
 
                     <!-- Canvas for active battle visuals -->
-                    <canvas id="battleCanvas" class="w-full h-full block"></canvas>
+                    <canvas id="battleCanvas" class="w-full h-full block bg-[#050512]"></canvas>
                 </div>
             </div>
 
@@ -340,7 +379,7 @@
         </section>
 
         <!-- STUDENT LIVE WORKSTATION / CONTROLLER -->
-        <section id="studentGameScreen" class="hidden grid lg:grid-cols-3 gap-6">
+        <section id="studentGameScreen" class="hidden grid lg:grid-cols-3 gap-6 animate-fade-in">
             <!-- Sidebar: Player Status and Store -->
             <div class="space-y-6">
                 <!-- Status Card -->
@@ -458,7 +497,7 @@
         </section>
 
         <!-- Final Results & Victory Screen -->
-        <section id="resultsScreen" class="hidden flex-col items-center py-12 max-w-4xl mx-auto w-full">
+        <section id="resultsScreen" class="hidden flex-col items-center py-12 max-w-4xl mx-auto w-full animate-fade-in">
             <div class="text-center mb-8">
                 <span class="text-yellow-400 text-6xl block mb-4"><i class="fa-solid fa-trophy animate-bounce"></i></span>
                 <h2 class="text-4xl font-extrabold text-white tracking-tight">Battle Concluded!</h2>
@@ -471,7 +510,7 @@
                     <h3 class="text-xl font-bold mb-4 flex items-center gap-2 border-b border-purple-900/20 pb-3">
                         <i class="fa-solid fa-medal text-yellow-400"></i> Coder Leaderboard
                     </h3>
-                    <div id="finalLeaderboardList" class="space-y-3">
+                    <div id="finalLeaderboardList" class="space-y-3 max-h-[300px] overflow-y-auto pr-2">
                         <!-- Loaded dynamically -->
                     </div>
                 </div>
@@ -521,44 +560,33 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc, deleteDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Global configuration variables provided by the container or defaults
+        // Constants
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'python-pyramids-collab';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
-            apiKey: "",
-            authDomain: "mock-auth-domain.firebaseapp.com",
-            projectId: "mock-project-id",
-            storageBucket: "mock-storage-bucket.appspot.com",
-            messagingSenderId: "123456789",
-            appId: "mock-app-id"
-        };
+        const activeSessionId = "sixth_form_class_clash";
 
-        // Initialize Firebase services
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        // Core Application State
+        // Application State
+        let firebaseApp = null;
+        let auth = null;
+        let db = null;
         let currentUser = null;
-        let localRole = null; // 'teacher' or 'student'
+        let localRole = null;
         let gameActive = false;
-        let activeSessionId = "sixth_form_class_clash"; // Single persistent session name for ease
         let currentQuestion = null;
         let studentProfile = null;
         let timerInterval = null;
 
-        // Interactive Tower Defense Canvas state variables
+        // Interactive Tower Defense Canvas State
         const canvas = document.getElementById('battleCanvas');
         const ctx = canvas.getContext('2d');
         let battleState = {
-            towers: [], // {x, y, type, color}
-            creeps: [], // {x, y, speed, type, hp, maxHp}
-            projectiles: [], // {x, y, tx, ty}
-            particles: [], // {x, y, vx, vy, color, duration}
+            towers: [],
+            creeps: [],
+            projectiles: [],
+            particles: [],
             blueHp: 100,
             redHp: 100
         };
 
-        // Custom Educational Python Challenge Questions Pool
         const pythonQuestions = [
             {
                 id: "q1",
@@ -610,6 +638,26 @@
             }
         ];
 
+        // Notification HUD System (Replaces browser alert)
+        window.showToast = function(msg, isSuccess = true) {
+            const toast = document.getElementById('customToast');
+            const messageText = document.getElementById('toastMessage');
+            const iconSpan = document.getElementById('toastIcon');
+
+            messageText.innerText = msg;
+            if (isSuccess) {
+                iconSpan.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                toast.className = "fixed bottom-5 right-5 z-50 transform translate-y-0 opacity-100 transition-all duration-300 bg-[#121b18] border border-emerald-500/30 text-white rounded-xl shadow-2xl p-4 flex items-center gap-3 max-w-md";
+            } else {
+                iconSpan.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-400"></i>`;
+                toast.className = "fixed bottom-5 right-5 z-50 transform translate-y-0 opacity-100 transition-all duration-300 bg-[#1f1215] border border-rose-500/30 text-white rounded-xl shadow-2xl p-4 flex items-center gap-3 max-w-md";
+            }
+
+            setTimeout(() => {
+                toast.className = "fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 border border-purple-500/30 text-white rounded-xl shadow-2xl p-4 flex items-center gap-3 max-w-md";
+            }, 3500);
+        };
+
         // Ensure canvas width matches container
         function resizeCanvas() {
             const rect = canvas.parentNode.getBoundingClientRect();
@@ -622,10 +670,11 @@
         // Canvas Game Loop Render Animation
         function startCanvasAnimation() {
             function updateAndRender() {
+                if (!gameActive) return;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                // Draw background design
-                ctx.strokeStyle = "rgba(128, 90, 213, 0.15)";
+                // Draw background design grid
+                ctx.strokeStyle = "rgba(128, 90, 213, 0.12)";
                 ctx.lineWidth = 1;
                 for (let x = 0; x < canvas.width; x += 40) {
                     ctx.beginPath();
@@ -640,12 +689,12 @@
                     ctx.stroke();
                 }
 
-                // Draw path lines
+                // Draw path line
                 ctx.beginPath();
-                ctx.strokeStyle = "rgba(59, 130, 246, 0.2)";
+                ctx.strokeStyle = "rgba(124, 58, 237, 0.2)";
                 ctx.lineWidth = 6;
-                ctx.moveTo(80, canvas.height/2);
-                ctx.lineTo(canvas.width - 80, canvas.height/2);
+                ctx.moveTo(80, canvas.height / 2);
+                ctx.lineTo(canvas.width - 80, canvas.height / 2);
                 ctx.stroke();
 
                 // Draw Blue Towers
@@ -661,11 +710,11 @@
                     // Range Indicator
                     ctx.strokeStyle = "rgba(59, 130, 246, 0.15)";
                     ctx.beginPath();
-                    ctx.arc(tower.x, tower.y, 100, 0, Math.PI * 2);
+                    ctx.arc(tower.x, tower.y, 110, 0, Math.PI * 2);
                     ctx.stroke();
 
                     // Find closest red creep to shoot
-                    const target = battleState.creeps.find(c => c.x > tower.x && c.x < tower.x + 120);
+                    const target = battleState.creeps.find(c => c.x > tower.x && c.x < tower.x + 130);
                     if (target) {
                         ctx.beginPath();
                         ctx.strokeStyle = "#60a5fa";
@@ -675,9 +724,8 @@
                         ctx.stroke();
 
                         // Hit target
-                        target.hp -= 0.5;
+                        target.hp -= 0.6;
                         if (target.hp <= 0) {
-                            // Add hit explosion particles
                             createExplosion(target.x, target.y, "#ef4444");
                         }
                     }
@@ -685,14 +733,13 @@
 
                 // Move & Draw Red Creeps
                 battleState.creeps = battleState.creeps.filter(creep => {
-                    // Update position
                     creep.x -= creep.speed;
 
                     // Draw health bar
                     ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
-                    ctx.fillRect(creep.x - 15, creep.y - 20, 30, 4);
+                    ctx.fillRect(creep.x - 15, creep.y - 18, 30, 4);
                     ctx.fillStyle = "#ef4444";
-                    ctx.fillRect(creep.x - 15, creep.y - 20, (creep.hp / creep.maxHp) * 30, 4);
+                    ctx.fillRect(creep.x - 15, creep.y - 18, (creep.hp / creep.maxHp) * 30, 4);
 
                     // Draw Creep Body
                     ctx.fillStyle = "#f87171";
@@ -746,28 +793,123 @@
         }
 
         async function triggerBaseHit(side) {
+            if (!currentUser) return;
             const sessRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionId);
             try {
                 if (side === "blue") {
                     await updateDoc(sessRef, { blueHp: Math.max(0, battleState.blueHp - 5) });
                 }
             } catch(e) {
-                console.error("Base hit update failed: ", e);
+                console.error("Base hit update failed:", e);
             }
         }
 
-        // Initialize Firebase Authentication anonymously
-        async function runAuthSetup() {
+        // Firebase Initialization Engine
+        async function runInitialization() {
+            let activeConfig = null;
+
+            // 1. Check if configured in environment variables
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    activeConfig = JSON.parse(__firebase_config);
+                } catch(e) {
+                    console.error("Failed to parse system Firebase config", e);
+                }
+            }
+
+            // 2. Check URL Hash (for Students joining a GitHub Pages session)
+            if (!activeConfig && window.location.hash.startsWith('#config=')) {
+                try {
+                    const encodedData = window.location.hash.substring(8);
+                    activeConfig = JSON.parse(atob(encodedData));
+                } catch(e) {
+                    console.error("Failed to parse hash configuration", e);
+                }
+            }
+
+            // 3. Check LocalStorage (for returning Teachers on GitHub Pages)
+            if (!activeConfig) {
+                const stored = localStorage.getItem('python_pyramids_firebase_config');
+                if (stored) {
+                    try {
+                        activeConfig = JSON.parse(stored);
+                    } catch(e) {
+                        console.error("Failed to parse localStorage configuration", e);
+                    }
+                }
+            }
+
+            // If we have an active config, initialize Firebase
+            if (activeConfig) {
+                document.getElementById('configSetupScreen').classList.add('hidden');
+                document.getElementById('roleSelectScreen').classList.remove('hidden');
+                await initializeFirebase(activeConfig);
+            } else {
+                // If no config, show Firebase setup wizard modal
+                document.getElementById('roleSelectScreen').classList.add('hidden');
+                document.getElementById('configSetupScreen').classList.remove('hidden');
+            }
+        }
+
+        // Initialize Firebase SDK
+        async function initializeFirebase(config) {
             try {
+                firebaseApp = initializeApp(config);
+                auth = getAuth(firebaseApp);
+                db = getFirestore(firebaseApp);
+
+                // Authentication (Priority Rule 3)
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
                     await signInAnonymously(auth);
                 }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        document.getElementById('connectionStatus').className = "flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-xs font-semibold";
+                        document.getElementById('connectionStatus').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Connected to Live Cloud`;
+                        
+                        // Fire up general battle listeners once auth is bound
+                        initBattleListener();
+                    }
+                });
+
+                // Generate and update shareable URL for Github Pages
+                const base64Config = btoa(JSON.stringify(config));
+                const joinUrl = `${window.location.origin}${window.location.pathname}#config=${base64Config}`;
+                document.getElementById('joinUrlInput').value = joinUrl;
+
             } catch (error) {
-                console.error("Auth Setup Error", error);
+                console.error("Firebase Auth initialization error:", error);
+                window.showToast("Firebase Config error! Make sure Anonymous Auth is enabled.", false);
             }
         }
+
+        // Save Firebase Config from Form (Teacher configuration action)
+        window.saveCustomFirebaseConfig = function(event) {
+            event.preventDefault();
+            const rawConfigString = document.getElementById('firebaseConfigInput').value.trim();
+            try {
+                let parsedConfig = null;
+                if (rawConfigString.includes('{')) {
+                    parsedConfig = JSON.parse(rawConfigString.substring(rawConfigString.indexOf('{'), rawConfigString.lastIndexOf('}') + 1));
+                } else {
+                    throw new Error("Invalid format. Please paste a valid JSON object block.");
+                }
+
+                if (!parsedConfig.apiKey || !parsedConfig.projectId) {
+                    throw new Error("Missing key credentials (apiKey or projectId)");
+                }
+
+                localStorage.setItem('python_pyramids_firebase_config', JSON.stringify(parsedConfig));
+                window.location.reload();
+
+            } catch(err) {
+                window.showToast("Failed to parse config: " + err.message, false);
+            }
+        };
 
         // Handle Role Selection
         window.selectRole = function(role) {
@@ -780,7 +922,6 @@
 
             if (role === 'teacher') {
                 document.getElementById('teacherLobbyScreen').classList.remove('hidden');
-                document.getElementById('joinUrlInput').value = window.location.href;
                 initializeTeacherLobby();
             } else {
                 document.getElementById('studentRegisterScreen').classList.remove('hidden');
@@ -789,6 +930,7 @@
 
         // Initialize Firestore observers for the Lobby
         function initializeTeacherLobby() {
+            if (!currentUser) return;
             const sessRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionId);
             
             // Set up initial session doc
@@ -805,18 +947,18 @@
             // Listen to joined students live
             const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
             onSnapshot(studentsCol, (snapshot) => {
+                if (!currentUser) return;
                 const studentsList = [];
                 snapshot.forEach(doc => {
                     studentsList.push(doc.data());
                 });
-
                 updateLobbyUi(studentsList);
             }, (error) => {
                 console.error("Error fetching lobby students", error);
             });
         }
 
-        // Update Lobby UI with cute retro avatars
+        // Update Lobby UI with retro avatars
         function updateLobbyUi(students) {
             const grid = document.getElementById('studentsGrid');
             const lobbyCount = document.getElementById('lobbyCount');
@@ -836,7 +978,7 @@
                 const teamColor = isBlue ? 'blue' : 'red';
                 const avatarIcon = isBlue ? 'fa-shield-halved' : 'fa-skull-crossbones';
                 return `
-                    <div class="bg-[#0f0f1a] border border-${teamColor}-900/40 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-lg transition-transform hover:scale-105">
+                    <div class="bg-[#0f0f1a] border border-${teamColor}-950 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-lg transition-transform hover:scale-105">
                         <div class="w-12 h-12 rounded-full bg-${teamColor}-500/10 text-${teamColor}-400 flex items-center justify-center text-xl mb-2">
                             <i class="fa-solid ${avatarIcon}"></i>
                         </div>
@@ -853,7 +995,7 @@
             const nickname = document.getElementById('nicknameInput').value.trim().toUpperCase();
             const alignment = document.querySelector('input[name="alignment"]:checked').value;
 
-            if (!nickname) return;
+            if (!nickname || !currentUser) return;
 
             studentProfile = {
                 uid: currentUser.uid,
@@ -876,14 +1018,15 @@
             teamSpan.innerText = alignment === 'blue' ? 'BLUE DEFENSE TEAM' : 'RED ATTACK TEAM';
             teamSpan.className = alignment === 'blue' ? 'font-extrabold text-lg text-blue-400' : 'font-extrabold text-lg text-red-400';
 
-            // Wait for Game Start Session Action
             listenToGameStatus();
         };
 
-        // Listen to active session status (Lobby vs Active vs Ended)
+        // Listen to active session status
         function listenToGameStatus() {
+            if (!currentUser) return;
             const sessRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionId);
             onSnapshot(sessRef, (snap) => {
+                if (!currentUser) return;
                 const data = snap.data();
                 if (!data) return;
 
@@ -905,6 +1048,7 @@
 
         // Start classroom game session (Teacher Action)
         window.startClassroomGame = async function() {
+            if (!currentUser) return;
             const duration = parseInt(document.getElementById('durationSelect').value);
             const topic = document.getElementById('topicSelect').value;
 
@@ -917,7 +1061,7 @@
             });
         };
 
-        // Launch Real gameplay visualizer and controller boards
+        // Launch gameplay boards
         function launchActiveGameplay(sessionData) {
             gameActive = true;
             document.getElementById('teacherLobbyScreen').classList.add('hidden');
@@ -951,31 +1095,31 @@
             }, 1000);
         }
 
-        // Listen for Student Code Completions on Host Screen
+        // Listen for Student Code Completions
         function listenToLiveSubmissions() {
+            if (!currentUser) return;
             const activityCol = collection(db, 'artifacts', appId, 'public', 'data', 'activity');
             onSnapshot(activityCol, (snapshot) => {
+                if (!currentUser) return;
                 const logs = [];
                 snapshot.forEach(doc => {
                     logs.push(doc.data());
                 });
-
-                // Sort logs by time
                 logs.sort((a, b) => b.timestamp - a.timestamp);
                 renderActivityFeed(logs);
-            });
+            }, (err) => console.error(err));
 
             // Listen and sort leaderboard live
             const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
             onSnapshot(studentsCol, (snapshot) => {
+                if (!currentUser) return;
                 const leaders = [];
                 snapshot.forEach(doc => {
                     leaders.push(doc.data());
                 });
-
                 leaders.sort((a, b) => b.score - a.score);
                 renderLeaderboard(leaders);
-            });
+            }, (err) => console.error(err));
         }
 
         // Render Classroom Live Feed
@@ -1023,7 +1167,7 @@
 
         // Student controller UI elements configuration
         function setupStudentGameController() {
-            // Display alignment indicators
+            if (!currentUser) return;
             const sideDot = document.getElementById('playerSideDot');
             const sideName = document.getElementById('playerSideName');
             const roleBadge = document.getElementById('playerRoleBadge');
@@ -1034,7 +1178,6 @@
             sideName.className = isBlue ? 'font-extrabold text-sm uppercase text-blue-400' : 'font-extrabold text-sm uppercase text-red-400';
             roleBadge.innerText = studentProfile.alignment === 'blue' ? 'Defender' : 'Attacker';
 
-            // Show appropriate store
             if (isBlue) {
                 document.getElementById('blueStore').classList.remove('hidden');
             } else {
@@ -1044,18 +1187,18 @@
             // Sync student's personal coins & points
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', currentUser.uid);
             onSnapshot(studentDocRef, (snap) => {
+                if (!currentUser) return;
                 const data = snap.data();
                 if (!data) return;
                 studentProfile = data;
                 document.getElementById('playerCoins').innerHTML = `<i class="fa-solid fa-coins text-yellow-400 text-lg mr-1"></i> ${data.coins}`;
                 document.getElementById('playerSolvedCount').innerText = data.solved;
-            });
+            }, (err) => console.error(err));
 
-            // Set up first challenge question
             loadNextQuestion();
         }
 
-        // Load next coding challenge for student
+        // Load next coding challenge
         function loadNextQuestion() {
             const randomIndex = Math.floor(Math.random() * pythonQuestions.length);
             currentQuestion = pythonQuestions[randomIndex];
@@ -1066,13 +1209,13 @@
             document.getElementById('studentEditor').value = currentQuestion.starterCode;
         }
 
-        // Skip Question Utility
         window.skipQuestion = function() {
             loadNextQuestion();
         };
 
-        // Submit Code Validation Logic (Regex parser framework for secure sandboxed environment)
+        // Submit Code Validation
         window.submitCodeSolution = async function() {
+            if (!currentUser) return;
             const code = document.getElementById('studentEditor').value;
             const isCorrect = currentQuestion.correctPattern.test(code);
             const feedback = document.getElementById('feedbackMessage');
@@ -1083,7 +1226,6 @@
                 feedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> Python Compilation Correct! +${currentQuestion.points} Coins Earned.`;
                 feedback.classList.add('bg-emerald-950/90', 'border-emerald-500/50', 'text-emerald-400');
 
-                // Update Firestore document with score details
                 const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', currentUser.uid);
                 await updateDoc(studentDocRef, {
                     score: studentProfile.score + currentQuestion.points * 2,
@@ -1091,7 +1233,6 @@
                     solved: studentProfile.solved + 1
                 });
 
-                // Post activity log
                 const activityCol = collection(db, 'artifacts', appId, 'public', 'data', 'activity');
                 await setDoc(doc(activityCol), {
                     nickname: studentProfile.nickname,
@@ -1104,7 +1245,7 @@
                 setTimeout(() => {
                     feedback.classList.add('hidden');
                     loadNextQuestion();
-                }, 3000);
+                }, 2000);
 
             } else {
                 feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Incorrect syntax or logic. Check your indentation & operators!`;
@@ -1112,24 +1253,23 @@
                 
                 setTimeout(() => {
                     feedback.classList.add('hidden');
-                }, 4000);
+                }, 3000);
             }
         };
 
         // Buy battle deployment assets
         window.buyBattleAsset = async function(assetType, price) {
+            if (!currentUser) return;
             if (studentProfile.coins < price) {
                 showTemporaryError(`Insufficient Code Coins! You need ${price} coins to launch this.`);
                 return;
             }
 
-            // Deduct Coins
             const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', currentUser.uid);
             await updateDoc(studentDocRef, {
                 coins: studentProfile.coins - price
             });
 
-            // Spawn action onto Firebase
             const battleRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_actions', crypto.randomUUID());
             await setDoc(battleRef, {
                 uid: currentUser.uid,
@@ -1149,22 +1289,23 @@
             }, 3000);
         }
 
-        // Listen for battle deployment actions (Teacher Main View)
-        if (localRole === 'teacher' || true) {
+        // Listen for battle deployment actions (Teacher View) - Rule 3 compliant
+        function initBattleListener() {
+            if (!currentUser) return;
             const battleActionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'battle_actions');
             onSnapshot(battleActionsCol, (snapshot) => {
+                if (!currentUser) return;
                 snapshot.docChanges().forEach(change => {
                     if (change.type === 'added') {
                         const action = change.data();
                         triggerBattleSpawn(action);
                     }
                 });
-            });
+            }, (err) => console.error(err));
         }
 
         function triggerBattleSpawn(action) {
             if (action.alignment === 'blue') {
-                // Blue Sentry Spawn
                 const yPos = Math.random() * (canvas.height - 100) + 50;
                 battleState.towers.push({
                     x: Math.random() * 200 + 100,
@@ -1172,8 +1313,6 @@
                     type: action.asset
                 });
             } else {
-                // Red Swarm Creep Spawn
-                const size = action.asset === 'overload_boss' ? 30 : 10;
                 const hp = action.asset === 'overload_boss' ? 100 : 20;
                 const speed = action.asset === 'overload_boss' ? 0.8 : 2;
 
@@ -1209,31 +1348,77 @@
                 winnerBanner.className = "text-xl text-purple-400 font-extrabold mt-2";
             }
 
-            // Fetch and display Final Scoreboards
+            // Fetch and render Final Scoreboards
             const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
-            const snap = await getDoc(studentsCol);
-            const list = [];
-            // For simple implementation read directly
-            const finalLeadersList = document.getElementById('finalLeaderboardList');
-            // Fetch dynamically using snap
+            try {
+                const finalLeadersList = document.getElementById('finalLeaderboardList');
+                finalLeadersList.innerHTML = `<div class="text-sm text-gray-400 text-center py-4">Calculating rankings...</div>`;
+                
+                // Get all students
+                onSnapshot(studentsCol, (snap) => {
+                    const studentsList = [];
+                    let totalSolved = 0;
+                    snap.forEach(d => {
+                        const st = d.data();
+                        studentsList.push(st);
+                        totalSolved += (st.solved || 0);
+                    });
+
+                    // Sort
+                    studentsList.sort((a, b) => b.score - a.score);
+
+                    // Render Final Podium
+                    finalLeadersList.innerHTML = studentsList.map((st, i) => {
+                        const medal = i === 0 ? '🏆' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}`;
+                        const color = st.alignment === 'blue' ? 'text-blue-400' : 'text-red-400';
+                        return `
+                            <div class="bg-[#0f0f1a] border border-gray-800 p-3 rounded-xl flex justify-between items-center">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-bold">${medal}</span>
+                                    <span class="font-bold text-sm tracking-wide ${color} uppercase code-font">${st.nickname}</span>
+                                </div>
+                                <span class="text-yellow-400 font-bold text-sm">${st.score} XP</span>
+                            </div>
+                        `;
+                    }).join('');
+
+                    // Update stats panel
+                    document.getElementById('statTotalSolved').innerText = totalSolved;
+                    document.getElementById('statTowers').innerText = battleState.towers.length;
+                    document.getElementById('statCreeps').innerText = battleState.creeps.length;
+                });
+            } catch(e) {
+                console.error("Failed fetching final scoreboard rankings", e);
+            }
         }
+
+        // Reset application State to Main menu
+        window.resetApplicationState = function() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            battleState = {
+                towers: [],
+                creeps: [],
+                projectiles: [],
+                particles: [],
+                blueHp: 100,
+                redHp: 100
+            };
+            
+            // Reload page to return clean state
+            window.location.reload();
+        };
 
         window.copyJoinUrl = function() {
             const copyText = document.getElementById("joinUrlInput");
             copyText.select();
             copyText.setSelectionRange(0, 99999);
             document.execCommand("copy");
+            window.showToast("Student Join Link copied to clipboard!", true);
         };
 
-        // Initialize App & Connection Watcher
-        runAuthSetup();
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                currentUser = user;
-                document.getElementById('connectionStatus').className = "flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-xs font-semibold";
-                document.getElementById('connectionStatus').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Connected to Live Cloud`;
-            }
-        });
+        // Start Up sequence
+        runInitialization();
     </script>
 </body>
 </html>
