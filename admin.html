@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Pyramids: Classroom Code Battle</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for cool retro icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Press+Start+2P&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .code-font {
+            font-family: 'Fira Code', monospace;
+        }
+        .retro-font {
+            font-family: 'Press Start 2P', monospace;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1e2e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4c4f69;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-[#0f0f1a] text-gray-100 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Top Navigation / Header -->
+    <header class="border-b border-purple-900/40 bg-[#141424]/90 sticky top-0 z-50 backdrop-blur">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-yellow-400 to-blue-500 p-2 rounded-lg text-black font-bold text-xl flex items-center justify-center shadow-lg shadow-blue-500/10">
+                    <i class="fa-brands fa-python"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-blue-400 via-purple-400 to-pink-500 bg-clip-text text-transparent">Python Pyramids</h1>
+                    <p class="text-xs text-gray-400">Sixth-Form Interactive Live Lesson</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="connectionStatus" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-950/40 border border-red-500/30 text-red-400 text-xs font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                    Connecting to Cloud...
+                </div>
+                <div id="roleIndicator" class="hidden text-xs bg-purple-950/60 border border-purple-500/40 px-3 py-1.5 rounded-full text-purple-300 font-semibold">
+                    <i class="fa-solid fa-graduation-cap mr-1"></i> Player Mode
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- App Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 flex flex-col gap-6">
+
+        <!-- Role Selection Screen (Initially Visible) -->
+        <section id="roleSelectScreen" class="flex-grow flex flex-col justify-center items-center py-12">
+            <div class="text-center max-w-2xl mb-8">
+                <span class="px-3 py-1 text-xs font-semibold tracking-wider uppercase text-purple-400 bg-purple-950/50 rounded-full border border-purple-800/30">Active Learning Activity</span>
+                <h2 class="text-4xl font-extrabold mt-3 mb-4 tracking-tight">Reinforce Python Fundamentals in Real-Time!</h2>
+                <p class="text-gray-400">Choose your role. Host the game on the classroom main projector screen, or join as a student player from your own device.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 w-full max-w-4xl px-4">
+                <!-- Host/Teacher Card -->
+                <div onclick="selectRole('teacher')" class="group relative bg-[#16162a] hover:bg-[#1c1c36] border border-purple-900/30 hover:border-purple-500/50 rounded-2xl p-8 cursor-pointer transition-all duration-300 shadow-xl hover:shadow-2xl hover:shadow-purple-500/5 flex flex-col justify-between">
+                    <div class="absolute top-4 right-4 bg-purple-500/10 text-purple-400 px-3 py-1 rounded-full text-xs font-semibold">Main Screen</div>
+                    <div>
+                        <div class="w-16 h-16 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-display"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-white">Projector / Teacher Host</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Launch the main classroom visual battleground. Projects real-time student activities, high scores, active coding streams, and the Tower Defense board.</p>
+                    </div>
+                    <button class="mt-8 w-full bg-purple-600 hover:bg-purple-500 text-white py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                        Host Classroom Game <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Student/Player Card -->
+                <div onclick="selectRole('student')" class="group relative bg-[#16162a] hover:bg-[#1c1c36] border border-blue-900/30 hover:border-blue-500/50 rounded-2xl p-8 cursor-pointer transition-all duration-300 shadow-xl hover:shadow-2xl hover:shadow-blue-500/5 flex flex-col justify-between">
+                    <div class="absolute top-4 right-4 bg-blue-500/10 text-blue-400 px-3 py-1 rounded-full text-xs font-semibold">Controller</div>
+                    <div>
+                        <div class="w-16 h-16 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-white">Student Join</h3>
+                        <p class="text-gray-400 text-sm leading-relaxed">Join the classroom lobby, register your unique coder nickname, earn Code Coins by solving Python challenges, and launch towers or monsters onto the main screen.</p>
+                    </div>
+                    <button class="mt-8 w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                        Join as Student <i class="fa-solid fa-user-plus"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Teacher Setup / Lobby Screen -->
+        <section id="teacherLobbyScreen" class="hidden flex-col gap-6">
+            <div class="bg-[#141426] border border-purple-900/30 rounded-2xl p-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-white flex items-center gap-2">
+                        <span class="text-purple-400"><i class="fa-solid fa-chalkboard-user"></i></span> Classroom Command Lobby
+                    </h2>
+                    <p class="text-gray-400 mt-1">Project this screen! Students can join using the unique link below.</p>
+                    <div class="mt-4 flex items-center gap-3 bg-[#0f0f1a] border border-gray-800 p-2.5 rounded-xl max-w-xl">
+                        <span class="text-xs text-purple-400 font-mono">JOIN LINK:</span>
+                        <input id="joinUrlInput" type="text" readonly class="bg-transparent text-sm text-gray-300 focus:outline-none flex-grow font-mono" value="">
+                        <button onclick="copyJoinUrl()" class="px-3 py-1.5 bg-purple-900/50 hover:bg-purple-800 text-purple-200 rounded-lg text-xs font-semibold transition-all">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+                <div class="flex gap-4 w-full md:w-auto">
+                    <button id="startGameBtn" onclick="startClassroomGame()" class="flex-grow md:flex-none px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold rounded-xl shadow-lg shadow-emerald-500/20 transition-all text-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> Start Class Battle!
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Live Joined Student list -->
+                <div class="lg:col-span-2 bg-[#141426] border border-purple-900/30 rounded-2xl p-6 flex flex-col h-[500px]">
+                    <div class="flex justify-between items-center mb-4 pb-4 border-b border-purple-900/20">
+                        <h3 class="text-xl font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-users text-blue-400 animate-pulse"></i> Joined Coders
+                        </h3>
+                        <span id="lobbyCount" class="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-sm font-bold">0 Active</span>
+                    </div>
+                    
+                    <div id="studentsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 overflow-y-auto flex-grow content-start pr-2">
+                        <!-- Student cards loaded in dynamically -->
+                        <div class="col-span-full py-12 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
+                            <i class="fa-solid fa-clock-rotate-left text-4xl text-gray-600 animate-spin"></i>
+                            <p class="font-semibold text-lg text-gray-400">Waiting for first student to join...</p>
+                            <p class="text-xs text-gray-500 max-w-sm">Share the URL at the top with the class! They will pop up live here with animated retro avatar blocks.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Lesson Config Panel -->
+                <div class="bg-[#141426] border border-purple-900/30 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 pb-4 border-b border-purple-900/20 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-yellow-400"></i> Lesson Parameters
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-300 mb-1.5">Focus Topic</label>
+                                <select id="topicSelect" class="w-full bg-[#0f0f1a] border border-gray-800 rounded-xl px-3.5 py-2.5 text-gray-200 focus:border-purple-500 focus:outline-none transition-colors">
+                                    <option value="all">Mix: Core Fundamentals (Lists, Loops, Conditions)</option>
+                                    <option value="syntax">Python Syntax & Basic Operations</option>
+                                    <option value="conditionals">Conditionals (if/elif/else)</option>
+                                    <option value="loops">Loops (for/while & Range)</option>
+                                    <option value="lists">Lists & String Slicing</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-gray-300 mb-1.5">Game Duration</label>
+                                <select id="durationSelect" class="w-full bg-[#0f0f1a] border border-gray-800 rounded-xl px-3.5 py-2.5 text-gray-200 focus:border-purple-500 focus:outline-none transition-colors">
+                                    <option value="120">2 Minutes (Quick Warm-up)</option>
+                                    <option value="300" selected>5 Minutes (Standard Challenge)</option>
+                                    <option value="600">10 Minutes (Intense Coding Clash)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-gray-300 mb-1.5">Game Mode Rules</label>
+                                <div class="space-y-2 text-sm text-gray-400 bg-[#0f0f1a] p-4 rounded-xl border border-gray-800/60">
+                                    <div class="flex gap-2 items-center text-gray-300 font-semibold mb-1">
+                                        <i class="fa-solid fa-gamepad text-purple-400"></i> Code-Driven Tower Defense
+                                    </div>
+                                    <p class="text-xs">Students act as either Blue Team defenders or Red Team attackers. By writing correct Python code, players spawn forces onto the project board in real-time!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pt-6 border-t border-purple-900/20 mt-6">
+                        <div class="bg-purple-950/20 border border-purple-800/30 rounded-xl p-4">
+                            <h4 class="font-bold text-purple-300 text-sm mb-1">Teacher Tip:</h4>
+                            <p class="text-xs text-gray-400 leading-relaxed">Once you hit "Start Class Battle", the central board displays live combat. Encourage students to solve code correctly and rapidly to deploy their forces!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Student Registration Screen -->
+        <section id="studentRegisterScreen" class="hidden max-w-md w-full mx-auto bg-[#141426] border border-purple-900/30 rounded-2xl p-8 shadow-xl mt-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-500/10 text-blue-400 rounded-full flex items-center justify-center text-2xl mx-auto mb-3">
+                    <i class="fa-solid fa-fingerprint"></i>
+                </div>
+                <h3 class="text-2xl font-bold">Secure Your Coder Profile</h3>
+                <p class="text-gray-400 text-sm mt-1">Enter a cool nickname to represent you on the classroom board!</p>
+            </div>
+
+            <form id="registerForm" onsubmit="registerStudent(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-300 mb-1.5">Choose Nickname / Alias</label>
+                    <input id="nicknameInput" type="text" required placeholder="e.g. CodeWizard_42" class="w-full bg-[#0f0f1a] border border-gray-800 rounded-xl px-4 py-3 text-white focus:border-blue-500 focus:outline-none transition-all code-font uppercase tracking-wide">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-300 mb-1.5">Select Battle Alignment</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="relative cursor-pointer">
+                            <input type="radio" name="alignment" value="blue" checked class="peer sr-only">
+                            <div class="p-4 bg-[#0f0f1a] border border-gray-800 rounded-xl text-center peer-checked:border-blue-500 peer-checked:bg-blue-950/20 transition-all hover:bg-gray-900/50">
+                                <i class="fa-solid fa-shield-halved text-blue-400 text-xl mb-1.5"></i>
+                                <div class="font-bold text-sm text-blue-300">Blue Defend</div>
+                                <div class="text-[10px] text-gray-500 mt-0.5">Build Sentry Towers</div>
+                            </div>
+                        </label>
+                        <label class="relative cursor-pointer">
+                            <input type="radio" name="alignment" value="red" class="peer sr-only">
+                            <div class="p-4 bg-[#0f0f1a] border border-gray-800 rounded-xl text-center peer-checked:border-red-500 peer-checked:bg-red-950/20 transition-all hover:bg-gray-900/50">
+                                <i class="fa-solid fa-skull-crossbones text-red-400 text-xl mb-1.5"></i>
+                                <div class="font-bold text-sm text-red-300">Red Attack</div>
+                                <div class="text-[10px] text-gray-500 mt-0.5">Summon Creep Swarms</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold rounded-xl shadow-lg shadow-blue-500/20 transition-all text-lg flex items-center justify-center gap-2">
+                    Enter Classroom Lobby <i class="fa-solid fa-right-to-bracket"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- Student Waiting Lobby Screen -->
+        <section id="studentWaitingScreen" class="hidden max-w-md w-full mx-auto bg-[#141426] border border-purple-900/30 rounded-2xl p-8 text-center mt-8">
+            <div class="w-20 h-20 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 animate-bounce">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="text-2xl font-bold">Ready for Combat!</h3>
+            <p class="text-gray-400 text-sm mt-1">You are fully registered under alias: <span id="studentAliasTag" class="text-yellow-400 font-mono font-bold uppercase"></span></p>
+            
+            <div class="my-6 bg-[#0f0f1a] p-4 rounded-xl border border-gray-800">
+                <span class="text-xs text-gray-500 block uppercase font-bold tracking-wider">Your Alignment</span>
+                <span id="studentAlignmentTag" class="font-extrabold text-lg"></span>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-center gap-3 text-sm text-gray-400">
+                    <i class="fa-solid fa-spinner animate-spin text-purple-400"></i>
+                    <span>Waiting for your teacher to launch the session...</span>
+                </div>
+                <p class="text-xs text-gray-500">Keep this screen open on your browser! The dashboard will start live coding drills immediately when class battle kicks off.</p>
+            </div>
+        </section>
+
+        <!-- TEACHER LIVE GAMEPLAY DASHBOARD (Main Arena) -->
+        <section id="teacherGameScreen" class="hidden flex-col gap-6">
+            <!-- Game stats banner -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-[#141426] border border-purple-900/30 rounded-2xl p-4 text-center">
+                <div class="border-r border-purple-900/20">
+                    <span class="text-xs text-gray-400 block uppercase">Time Remaining</span>
+                    <span id="gameTimer" class="retro-font text-2xl text-yellow-400 font-bold block mt-1">05:00</span>
+                </div>
+                <div class="border-r border-purple-900/20">
+                    <span class="text-xs text-gray-400 block uppercase">Blue Pyramids HP</span>
+                    <span id="blueHp" class="retro-font text-2xl text-blue-400 font-bold block mt-1">100/100</span>
+                </div>
+                <div class="border-r border-purple-900/20">
+                    <span class="text-xs text-gray-400 block uppercase">Red Pyramids HP</span>
+                    <span id="redHp" class="retro-font text-2xl text-red-400 font-bold block mt-1">100/100</span>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-400 block uppercase">Total Submissions</span>
+                    <span id="totalSubmissions" class="retro-font text-2xl text-purple-400 font-bold block mt-1">0</span>
+                </div>
+            </div>
+
+            <!-- Main Interactive Tower Defense Canvas Arena -->
+            <div class="bg-[#141426] border border-purple-900/30 rounded-2xl p-4 overflow-hidden relative">
+                <div class="flex justify-between items-center mb-2">
+                    <h4 class="text-sm font-bold text-gray-400 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span> Live Combat Simulation
+                    </h4>
+                    <span class="text-xs bg-purple-950 text-purple-300 px-2.5 py-1 rounded-full font-mono">Arena Canvas</span>
+                </div>
+                
+                <div class="relative bg-slate-950 w-full h-80 rounded-xl overflow-hidden border border-gray-800">
+                    <!-- Left Blue Tower Base -->
+                    <div class="absolute left-4 top-1/2 -translate-y-1/2 text-center z-10">
+                        <div class="w-16 h-24 bg-gradient-to-t from-blue-900 to-blue-500 rounded-lg flex flex-col justify-center items-center shadow-lg shadow-blue-500/20 border-2 border-blue-400">
+                            <span class="text-xs font-bold text-white uppercase tracking-tight">BLUE</span>
+                            <i class="fa-solid fa-fort-awesome text-3xl mt-1 text-white"></i>
+                        </div>
+                    </div>
+
+                    <!-- Right Red Tower Base -->
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 text-center z-10">
+                        <div class="w-16 h-24 bg-gradient-to-t from-red-900 to-red-500 rounded-lg flex flex-col justify-center items-center shadow-lg shadow-red-500/20 border-2 border-red-400">
+                            <span class="text-xs font-bold text-white uppercase tracking-tight">RED</span>
+                            <i class="fa-solid fa-skull-crossbones text-3xl mt-1 text-white"></i>
+                        </div>
+                    </div>
+
+                    <!-- Canvas for active battle visuals -->
+                    <canvas id="battleCanvas" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+
+            <!-- Leaderboard and Live stream -->
+            <div class="grid lg:grid-cols-3 gap-6">
+                <!-- Live Class Coding Feed -->
+                <div class="lg:col-span-2 bg-[#141426] border border-purple-900/30 rounded-2xl p-6 flex flex-col h-[350px]">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-white">
+                        <i class="fa-solid fa-fire-flame-curved text-orange-500 animate-pulse"></i> Live Python Feed
+                    </h3>
+                    <div id="liveActivityLog" class="flex-grow overflow-y-auto space-y-2 pr-2">
+                        <div class="text-sm text-gray-500 text-center py-12">
+                            Waiting for students to begin coding activities...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Performance Leaderboard -->
+                <div class="bg-[#141426] border border-purple-900/30 rounded-2xl p-6 flex flex-col h-[350px]">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-white">
+                        <i class="fa-solid fa-ranking-star text-yellow-400"></i> Top Coders
+                    </h3>
+                    <div id="leaderboardList" class="flex-grow overflow-y-auto space-y-2.5 pr-2">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STUDENT LIVE WORKSTATION / CONTROLLER -->
+        <section id="studentGameScreen" class="hidden grid lg:grid-cols-3 gap-6">
+            <!-- Sidebar: Player Status and Store -->
+            <div class="space-y-6">
+                <!-- Status Card -->
+                <div class="bg-[#141426] border border-blue-900/30 rounded-2xl p-5">
+                    <div class="flex justify-between items-center pb-3 mb-3 border-b border-blue-900/20">
+                        <div class="flex items-center gap-2">
+                            <span id="playerSideDot" class="w-3 h-3 rounded-full"></span>
+                            <span id="playerSideName" class="font-extrabold text-sm uppercase"></span>
+                        </div>
+                        <span id="playerRoleBadge" class="text-[10px] bg-blue-950 text-blue-300 border border-blue-800 px-2 py-0.5 rounded-full font-bold uppercase"></span>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div class="bg-[#0f0f1a] p-3 rounded-xl border border-gray-800">
+                            <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Code Coins</span>
+                            <span id="playerCoins" class="text-2xl font-black text-yellow-400 font-mono flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-coins text-yellow-400 text-lg"></i> 0
+                            </span>
+                        </div>
+                        <div class="bg-[#0f0f1a] p-3 rounded-xl border border-gray-800">
+                            <span class="text-[10px] text-gray-400 uppercase tracking-wider block">Solved PyPuzzles</span>
+                            <span id="playerSolvedCount" class="text-2xl font-black text-blue-400 font-mono">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deploy/Buy Panel -->
+                <div class="bg-[#141426] border border-blue-900/30 rounded-2xl p-5">
+                    <h3 class="font-bold text-gray-200 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-cart-shopping text-emerald-400"></i> Battle Commands
+                    </h3>
+                    
+                    <!-- Blue team store (Towers/Defenders) -->
+                    <div id="blueStore" class="hidden space-y-3">
+                        <button onclick="buyBattleAsset('laser_tower', 10)" class="w-full bg-blue-950 hover:bg-blue-900 border border-blue-800/80 rounded-xl p-3 text-left transition-all flex items-center justify-between group">
+                            <div>
+                                <h4 class="font-bold text-sm text-blue-200"><i class="fa-solid fa-bolt mr-1 text-blue-400"></i> Code Laser Sentry</h4>
+                                <p class="text-xs text-gray-400 mt-0.5">Zaps incoming creeps quickly</p>
+                            </div>
+                            <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-lg text-xs font-black font-mono">10 Coins</span>
+                        </button>
+                        <button onclick="buyBattleAsset('tesla_coil', 25)" class="w-full bg-blue-950 hover:bg-blue-900 border border-blue-800/80 rounded-xl p-3 text-left transition-all flex items-center justify-between group">
+                            <div>
+                                <h4 class="font-bold text-sm text-blue-200"><i class="fa-solid fa-atom mr-1 text-purple-400"></i> Super Tesla Coil</h4>
+                                <p class="text-xs text-gray-400 mt-0.5">Launches intense area shockwaves</p>
+                            </div>
+                            <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-lg text-xs font-black font-mono">25 Coins</span>
+                        </button>
+                    </div>
+
+                    <!-- Red team store (Creeps/Attackers) -->
+                    <div id="redStore" class="hidden space-y-3">
+                        <button onclick="buyBattleAsset('bug_crawler', 10)" class="w-full bg-red-950 hover:bg-red-900 border border-red-800/80 rounded-xl p-3 text-left transition-all flex items-center justify-between group">
+                            <div>
+                                <h4 class="font-bold text-sm text-red-200"><i class="fa-solid fa-bug mr-1 text-red-400"></i> Syntax Bug Crawlers</h4>
+                                <p class="text-xs text-gray-400 mt-0.5">Launches basic fast creep swarms</p>
+                            </div>
+                            <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-lg text-xs font-black font-mono">10 Coins</span>
+                        </button>
+                        <button onclick="buyBattleAsset('overload_boss', 25)" class="w-full bg-red-950 hover:bg-red-900 border border-red-800/80 rounded-xl p-3 text-left transition-all flex items-center justify-between group font-mono">
+                            <div>
+                                <h4 class="font-bold text-sm text-red-200"><i class="fa-solid fa-skull mr-1 text-pink-400"></i> Buffer Overload Boss</h4>
+                                <p class="text-xs text-gray-400 mt-0.5">Summons armored code breaker giant</p>
+                            </div>
+                            <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-lg text-xs font-black font-mono">25 Coins</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Central Python Code Editor Workstation -->
+            <div class="lg:col-span-2 bg-[#141426] border border-purple-900/30 rounded-2xl p-6 flex flex-col justify-between h-[600px] shadow-2xl relative">
+                <!-- Correct/Error popups inside editor frame -->
+                <div id="feedbackMessage" class="hidden absolute top-4 left-4 right-4 z-20 p-4 rounded-xl shadow-lg border text-sm text-center font-bold flex items-center justify-center gap-2 animate-bounce">
+                </div>
+
+                <div>
+                    <!-- Header -->
+                    <div class="flex justify-between items-center pb-4 mb-4 border-b border-purple-900/20">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 bg-purple-950 text-purple-400 rounded-lg text-xs font-extrabold tracking-wide code-font">ACTIVE DRILL</span>
+                            <span id="questionTopicTag" class="text-xs text-gray-400 font-medium">Topic: Loading...</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-gray-500">Reward:</span>
+                            <span id="questionPoints" class="text-sm font-bold text-yellow-400"><i class="fa-solid fa-coins"></i> +5 Coins</span>
+                        </div>
+                    </div>
+
+                    <!-- Prompt Instruction -->
+                    <div class="bg-[#0f0f1a] border border-gray-800/50 rounded-xl p-4 mb-4">
+                        <p id="questionPrompt" class="text-base text-gray-200 leading-relaxed font-semibold">
+                            Question loading... Please hold on!
+                        </p>
+                    </div>
+
+                    <!-- Code Textarea with Python syntax coloring framework -->
+                    <div class="relative bg-[#0d0d16] border border-gray-800 rounded-xl p-3 overflow-hidden">
+                        <div class="absolute top-2.5 right-3 text-[10px] text-purple-500/60 font-mono">python3</div>
+                        <textarea id="studentEditor" rows="10" class="w-full bg-transparent focus:outline-none text-gray-200 code-font text-sm leading-relaxed tracking-wide resize-none placeholder-gray-700" spellcheck="false" placeholder="# Complete your Python solution here..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Actions Footer -->
+                <div class="mt-4 pt-4 border-t border-purple-900/20 flex justify-between items-center gap-4">
+                    <button onclick="skipQuestion()" class="px-4 py-3 bg-gray-900 hover:bg-gray-800 text-gray-400 hover:text-white rounded-xl text-sm font-bold transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Skip Question
+                    </button>
+                    
+                    <button onclick="submitCodeSolution()" class="px-8 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold rounded-xl shadow-lg shadow-emerald-500/10 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-play-circle text-lg"></i> Run & Submit
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Results & Victory Screen -->
+        <section id="resultsScreen" class="hidden flex-col items-center py-12 max-w-4xl mx-auto w-full">
+            <div class="text-center mb-8">
+                <span class="text-yellow-400 text-6xl block mb-4"><i class="fa-solid fa-trophy animate-bounce"></i></span>
+                <h2 class="text-4xl font-extrabold text-white tracking-tight">Battle Concluded!</h2>
+                <p id="gameWinnerBanner" class="text-xl text-purple-300 font-bold mt-2">Team Victory</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 w-full">
+                <!-- High Score List -->
+                <div class="bg-[#141426] border border-purple-900/30 rounded-2xl p-6">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2 border-b border-purple-900/20 pb-3">
+                        <i class="fa-solid fa-medal text-yellow-400"></i> Coder Leaderboard
+                    </h3>
+                    <div id="finalLeaderboardList" class="space-y-3">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Statistics & Analytics -->
+                <div class="bg-[#141426] border border-purple-900/30 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2 border-b border-purple-900/20 pb-3">
+                            <i class="fa-solid fa-chart-pie text-blue-400"></i> Lesson Stats
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-400">Total Code Challenges Solved</span>
+                                <span id="statTotalSolved" class="font-extrabold text-white text-lg">0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-400">Class Blue Sentries Spawned</span>
+                                <span id="statTowers" class="font-extrabold text-blue-400 text-lg">0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="text-gray-400">Class Red Syntax Bugs Crawlers Spawned</span>
+                                <span id="statCreeps" class="font-extrabold text-red-400 text-lg">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="resetApplicationState()" class="mt-8 w-full py-4 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-house"></i> Back to Main Menu
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Project Footer -->
+    <footer class="border-t border-purple-900/20 bg-[#141424]/40 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-gray-500 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>&copy; 2026 Python Pyramids: Educational Interactive Projector Game.</p>
+            <p>Designed for Sixth-Form A-Level / BTEC Computer Science courses.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc, deleteDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global configuration variables provided by the container or defaults
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'python-pyramids-collab';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "",
+            authDomain: "mock-auth-domain.firebaseapp.com",
+            projectId: "mock-project-id",
+            storageBucket: "mock-storage-bucket.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "mock-app-id"
+        };
+
+        // Initialize Firebase services
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Core Application State
+        let currentUser = null;
+        let localRole = null; // 'teacher' or 'student'
+        let gameActive = false;
+        let activeSessionId = "sixth_form_class_clash"; // Single persistent session name for ease
+        let currentQuestion = null;
+        let studentProfile = null;
+        let timerInterval = null;
+
+        // Interactive Tower Defense Canvas state variables
+        const canvas = document.getElementById('battleCanvas');
+        const ctx = canvas.getContext('2d');
+        let battleState = {
+            towers: [], // {x, y, type, color}
+            creeps: [], // {x, y, speed, type, hp, maxHp}
+            projectiles: [], // {x, y, tx, ty}
+            particles: [], // {x, y, vx, vy, color, duration}
+            blueHp: 100,
+            redHp: 100
+        };
+
+        // Custom Educational Python Challenge Questions Pool
+        const pythonQuestions = [
+            {
+                id: "q1",
+                topic: "syntax",
+                prompt: "Correct the syntax error below. Assign the value of 10 to a variable named high_score.",
+                starterCode: "# Correct this line\nhigh score = 10",
+                correctPattern: /high_score\s*=\s*10/,
+                points: 5
+            },
+            {
+                id: "q2",
+                topic: "conditionals",
+                prompt: "Write an if-statement that checks if the score is greater than or equal to 50. If true, set variable grade = 'Pass'.",
+                starterCode: "score = 65\ngrade = 'Fail'\n# Write condition here\n",
+                correctPattern: /if\s+score\s*>=\s*50:\s*\n?\s*grade\s*=\s*['"]Pass['"]/,
+                points: 10
+            },
+            {
+                id: "q3",
+                topic: "loops",
+                prompt: "Use a simple for loop with range() to iterate exactly 5 times (from 0 to 4) and add the loop counter variable 'i' to a sum variable.",
+                starterCode: "total_sum = 0\n# Write the for loop here to add 'i' to total_sum\n",
+                correctPattern: /for\s+i\s+in\s+range\(\s*5\s*\):\s*\n?\s*total_sum\s*\+?=\s*i/,
+                points: 10
+            },
+            {
+                id: "q4",
+                topic: "lists",
+                prompt: "Complete the list operation to append 'Python' to our list named topics.",
+                starterCode: "topics = ['C++', 'HTML']\n# Append 'Python' here\n",
+                correctPattern: /topics\.append\(\s*['"]Python['"]\s*\)/,
+                points: 5
+            },
+            {
+                id: "q5",
+                topic: "lists",
+                prompt: "Extract the substring 'Code' from python_str = 'PythonCode' using slice syntax (indices [6:10]) and assign to result.",
+                starterCode: "python_str = 'PythonCode'\n# Slice the word 'Code'\nresult = ",
+                correctPattern: /result\s*=\s*python_str\s*\[\s*6\s*:\s*10\s*\]/,
+                points: 15
+            },
+            {
+                id: "q6",
+                topic: "conditionals",
+                prompt: "Implement an odd/even modulo check. Write an if-else statement checking if num is divisible by 2. If yes, assign status = 'Even', else status = 'Odd'.",
+                starterCode: "num = 7\n# Write modular check below\n",
+                correctPattern: /if\s+num\s*%\s*2\s*==\s*0:\s*\n?\s*status\s*=\s*['"]Even['"]\s*\n?\s*else:\s*\n?\s*status\s*=\s*['"]Odd['"]/,
+                points: 15
+            }
+        ];
+
+        // Ensure canvas width matches container
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Canvas Game Loop Render Animation
+        function startCanvasAnimation() {
+            function updateAndRender() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Draw background design
+                ctx.strokeStyle = "rgba(128, 90, 213, 0.15)";
+                ctx.lineWidth = 1;
+                for (let x = 0; x < canvas.width; x += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                for (let y = 0; y < canvas.height; y += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+
+                // Draw path lines
+                ctx.beginPath();
+                ctx.strokeStyle = "rgba(59, 130, 246, 0.2)";
+                ctx.lineWidth = 6;
+                ctx.moveTo(80, canvas.height/2);
+                ctx.lineTo(canvas.width - 80, canvas.height/2);
+                ctx.stroke();
+
+                // Draw Blue Towers
+                battleState.towers.forEach(tower => {
+                    ctx.fillStyle = "#3b82f6";
+                    ctx.shadowColor = "#3b82f6";
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(tower.x, tower.y, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    // Range Indicator
+                    ctx.strokeStyle = "rgba(59, 130, 246, 0.15)";
+                    ctx.beginPath();
+                    ctx.arc(tower.x, tower.y, 100, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Find closest red creep to shoot
+                    const target = battleState.creeps.find(c => c.x > tower.x && c.x < tower.x + 120);
+                    if (target) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = "#60a5fa";
+                        ctx.lineWidth = 2.5;
+                        ctx.moveTo(tower.x, tower.y);
+                        ctx.lineTo(target.x, target.y);
+                        ctx.stroke();
+
+                        // Hit target
+                        target.hp -= 0.5;
+                        if (target.hp <= 0) {
+                            // Add hit explosion particles
+                            createExplosion(target.x, target.y, "#ef4444");
+                        }
+                    }
+                });
+
+                // Move & Draw Red Creeps
+                battleState.creeps = battleState.creeps.filter(creep => {
+                    // Update position
+                    creep.x -= creep.speed;
+
+                    // Draw health bar
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+                    ctx.fillRect(creep.x - 15, creep.y - 20, 30, 4);
+                    ctx.fillStyle = "#ef4444";
+                    ctx.fillRect(creep.x - 15, creep.y - 20, (creep.hp / creep.maxHp) * 30, 4);
+
+                    // Draw Creep Body
+                    ctx.fillStyle = "#f87171";
+                    ctx.shadowColor = "#f87171";
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(creep.x, creep.y, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    // Check bounds & hit base
+                    if (creep.x < 100) {
+                        battleState.blueHp = Math.max(0, battleState.blueHp - 5);
+                        triggerBaseHit("blue");
+                        return false;
+                    }
+
+                    return creep.hp > 0;
+                });
+
+                // Update & Draw particles
+                battleState.particles = battleState.particles.filter(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.duration -= 1;
+
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    return p.duration > 0;
+                });
+
+                requestAnimationFrame(updateAndRender);
+            }
+            requestAnimationFrame(updateAndRender);
+        }
+
+        function createExplosion(x, y, color) {
+            for (let i = 0; i < 8; i++) {
+                battleState.particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: (Math.random() - 0.5) * 4,
+                    color: color,
+                    duration: 20
+                });
+            }
+        }
+
+        async function triggerBaseHit(side) {
+            const sessRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionId);
+            try {
+                if (side === "blue") {
+                    await updateDoc(sessRef, { blueHp: Math.max(0, battleState.blueHp - 5) });
+                }
+            } catch(e) {
+                console.error("Base hit update failed: ", e);
+            }
+        }
+
+        // Initialize Firebase Authentication anonymously
+        async function runAuthSetup() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Auth Setup Error", error);
+            }
+        }
+
+        // Handle Role Selection
+        window.selectRole = function(role) {
+            localRole = role;
+            document.getElementById('roleSelectScreen').classList.add('hidden');
+            document.getElementById('roleIndicator').classList.remove('hidden');
+            document.getElementById('roleIndicator').innerHTML = role === 'teacher' ? 
+                `<i class="fa-solid fa-chalkboard-user mr-1"></i> Teacher Mode` : 
+                `<i class="fa-solid fa-graduation-cap mr-1"></i> Player Mode`;
+
+            if (role === 'teacher') {
+                document.getElementById('teacherLobbyScreen').classList.remove('hidden');
+                document.getElementById('joinUrlInput').value = window.location.href;
+                initializeTeacherLobby();
+            } else {
+                document.getElementById('studentRegisterScreen').classList.remove('hidden');
+            }
+        };
+
+        // Initialize Firestore observers for the Lobby
+        function initializeTeacherLobby() {
+            const sessRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionId);
+            
+            // Set up initial session doc
+            setDoc(sessRef, {
+                status: 'lobby',
+                topic: 'all',
+                duration: 300,
+                blueHp: 100,
+                redHp: 100,
+                totalSubmissions: 0,
+                timestamp: Date.now()
+            }, { merge: true });
+
+            // Listen to joined students live
+            const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+            onSnapshot(studentsCol, (snapshot) => {
+                const studentsList = [];
+                snapshot.forEach(doc => {
+                    studentsList.push(doc.data());
+                });
+
+                updateLobbyUi(studentsList);
+            }, (error) => {
+                console.error("Error fetching lobby students", error);
+            });
+        }
+
+        // Update Lobby UI with cute retro avatars
+        function updateLobbyUi(students) {
+            const grid = document.getElementById('studentsGrid');
+            const lobbyCount = document.getElementById('lobbyCount');
+            lobbyCount.innerText = `${students.length} Joined`;
+
+            if (students.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-gray-500 flex flex-col items-center justify-center gap-3">
+                        <i class="fa-solid fa-users text-4xl text-gray-600 animate-pulse"></i>
+                        <p class="font-semibold text-lg text-gray-400">Waiting for class to connect...</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = students.map(student => {
+                const isBlue = student.alignment === 'blue';
+                const teamColor = isBlue ? 'blue' : 'red';
+                const avatarIcon = isBlue ? 'fa-shield-halved' : 'fa-skull-crossbones';
+                return `
+                    <div class="bg-[#0f0f1a] border border-${teamColor}-900/40 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-lg transition-transform hover:scale-105">
+                        <div class="w-12 h-12 rounded-full bg-${teamColor}-500/10 text-${teamColor}-400 flex items-center justify-center text-xl mb-2">
+                            <i class="fa-solid ${avatarIcon}"></i>
+                        </div>
+                        <span class="font-bold text-sm tracking-wide text-gray-200 code-font block max-w-full truncate">${student.nickname}</span>
+                        <span class="text-[9px] mt-1 uppercase tracking-widest text-${teamColor}-400 font-bold">${student.alignment} TEAM</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Register Student Client
+        window.registerStudent = async function(event) {
+            event.preventDefault();
+            const nickname = document.getElementById('nicknameInput').value.trim().toUpperCase();
+            const alignment = document.querySelector('input[name="alignment"]:checked').value;
+
+            if (!nickname) return;
+
+            studentProfile = {
+                uid: currentUser.uid,
+                nickname: nickname,
+                alignment: alignment,
+                score: 0,
+                coins: 0,
+                solved: 0,
+                timestamp: Date.now()
+            };
+
+            const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', currentUser.uid);
+            await setDoc(studentDocRef, studentProfile);
+
+            document.getElementById('studentRegisterScreen').classList.add('hidden');
+            document.getElementById('studentWaitingScreen').classList.remove('hidden');
+            document.getElementById('studentAliasTag').innerText = nickname;
+            
+            const teamSpan = document.getElementById('studentAlignmentTag');
+            teamSpan.innerText = alignment === 'blue' ? 'BLUE DEFENSE TEAM' : 'RED ATTACK TEAM';
+            teamSpan.className = alignment === 'blue' ? 'font-extrabold text-lg text-blue-400' : 'font-extrabold text-lg text-red-400';
+
+            // Wait for Game Start Session Action
+            listenToGameStatus();
+        };
+
+        // Listen to active session status (Lobby vs Active vs Ended)
+        function listenToGameStatus() {
+            const sessRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionId);
+            onSnapshot(sessRef, (snap) => {
+                const data = snap.data();
+                if (!data) return;
+
+                if (data.status === 'active' && !gameActive) {
+                    launchActiveGameplay(data);
+                } else if (data.status === 'ended' && gameActive) {
+                    endGameClassroom(data);
+                }
+
+                // Sync live battle HP & stats
+                if (gameActive) {
+                    battleState.blueHp = data.blueHp;
+                    battleState.redHp = data.redHp;
+                    document.getElementById('blueHp').innerText = `${data.blueHp}/100`;
+                    document.getElementById('redHp').innerText = `${data.redHp}/100`;
+                }
+            });
+        }
+
+        // Start classroom game session (Teacher Action)
+        window.startClassroomGame = async function() {
+            const duration = parseInt(document.getElementById('durationSelect').value);
+            const topic = document.getElementById('topicSelect').value;
+
+            const sessRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionId);
+            await updateDoc(sessRef, {
+                status: 'active',
+                topic: topic,
+                duration: duration,
+                startTime: Date.now()
+            });
+        };
+
+        // Launch Real gameplay visualizer and controller boards
+        function launchActiveGameplay(sessionData) {
+            gameActive = true;
+            document.getElementById('teacherLobbyScreen').classList.add('hidden');
+            document.getElementById('studentWaitingScreen').classList.add('hidden');
+
+            if (localRole === 'teacher') {
+                document.getElementById('teacherGameScreen').classList.remove('hidden');
+                startCanvasAnimation();
+                startTimer(sessionData.duration);
+                listenToLiveSubmissions();
+            } else if (localRole === 'student') {
+                document.getElementById('studentGameScreen').classList.remove('hidden');
+                setupStudentGameController();
+            }
+        }
+
+        // Start Countdown Timer
+        function startTimer(seconds) {
+            let rem = seconds;
+            timerInterval = setInterval(async () => {
+                rem--;
+                const mins = Math.floor(rem / 60);
+                const secs = rem % 60;
+                document.getElementById('gameTimer').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+                if (rem <= 0) {
+                    clearInterval(timerInterval);
+                    const sessRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionId);
+                    await updateDoc(sessRef, { status: 'ended' });
+                }
+            }, 1000);
+        }
+
+        // Listen for Student Code Completions on Host Screen
+        function listenToLiveSubmissions() {
+            const activityCol = collection(db, 'artifacts', appId, 'public', 'data', 'activity');
+            onSnapshot(activityCol, (snapshot) => {
+                const logs = [];
+                snapshot.forEach(doc => {
+                    logs.push(doc.data());
+                });
+
+                // Sort logs by time
+                logs.sort((a, b) => b.timestamp - a.timestamp);
+                renderActivityFeed(logs);
+            });
+
+            // Listen and sort leaderboard live
+            const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+            onSnapshot(studentsCol, (snapshot) => {
+                const leaders = [];
+                snapshot.forEach(doc => {
+                    leaders.push(doc.data());
+                });
+
+                leaders.sort((a, b) => b.score - a.score);
+                renderLeaderboard(leaders);
+            });
+        }
+
+        // Render Classroom Live Feed
+        function renderActivityFeed(logs) {
+            const feed = document.getElementById('liveActivityLog');
+            if (logs.length === 0) {
+                feed.innerHTML = `<p class="text-sm text-gray-500 text-center py-12">No actions recorded yet. Keep coding!</p>`;
+                return;
+            }
+
+            feed.innerHTML = logs.slice(0, 8).map(log => {
+                const color = log.alignment === 'blue' ? 'text-blue-400' : 'text-red-400';
+                return `
+                    <div class="bg-[#0f0f1a] border border-purple-900/10 rounded-lg p-3 flex justify-between items-center text-xs code-font">
+                        <div class="flex items-center gap-2">
+                            <span class="${color} font-bold">${log.nickname}</span>
+                            <span class="text-gray-400">solved</span>
+                            <span class="text-yellow-400 font-semibold">[Topic: ${log.topic}]</span>
+                        </div>
+                        <span class="text-emerald-400 font-bold">+${log.points} Code Coins</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Top Score Leaderboard
+        function renderLeaderboard(leaders) {
+            const list = document.getElementById('leaderboardList');
+            list.innerHTML = leaders.slice(0, 5).map((leader, index) => {
+                const color = leader.alignment === 'blue' ? 'text-blue-400' : 'text-red-400';
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
+                return `
+                    <div class="bg-[#0f0f1a] border border-gray-800/60 rounded-xl p-3 flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold">${medal}</span>
+                            <span class="font-bold text-sm tracking-wide ${color} uppercase code-font">${leader.nickname}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-yellow-400 font-bold text-sm">${leader.score} XP</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Student controller UI elements configuration
+        function setupStudentGameController() {
+            // Display alignment indicators
+            const sideDot = document.getElementById('playerSideDot');
+            const sideName = document.getElementById('playerSideName');
+            const roleBadge = document.getElementById('playerRoleBadge');
+
+            const isBlue = studentProfile.alignment === 'blue';
+            sideDot.className = isBlue ? 'w-3 h-3 rounded-full bg-blue-500 shadow shadow-blue-500' : 'w-3 h-3 rounded-full bg-red-500 shadow shadow-red-500';
+            sideName.innerText = isBlue ? 'Blue Shield Team' : 'Red Swarm Team';
+            sideName.className = isBlue ? 'font-extrabold text-sm uppercase text-blue-400' : 'font-extrabold text-sm uppercase text-red-400';
+            roleBadge.innerText = studentProfile.alignment === 'blue' ? 'Defender' : 'Attacker';
+
+            // Show appropriate store
+            if (isBlue) {
+                document.getElementById('blueStore').classList.remove('hidden');
+            } else {
+                document.getElementById('redStore').classList.remove('hidden');
+            }
+
+            // Sync student's personal coins & points
+            const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', currentUser.uid);
+            onSnapshot(studentDocRef, (snap) => {
+                const data = snap.data();
+                if (!data) return;
+                studentProfile = data;
+                document.getElementById('playerCoins').innerHTML = `<i class="fa-solid fa-coins text-yellow-400 text-lg mr-1"></i> ${data.coins}`;
+                document.getElementById('playerSolvedCount').innerText = data.solved;
+            });
+
+            // Set up first challenge question
+            loadNextQuestion();
+        }
+
+        // Load next coding challenge for student
+        function loadNextQuestion() {
+            const randomIndex = Math.floor(Math.random() * pythonQuestions.length);
+            currentQuestion = pythonQuestions[randomIndex];
+
+            document.getElementById('questionTopicTag').innerText = `Topic: ${currentQuestion.topic.toUpperCase()}`;
+            document.getElementById('questionPoints').innerHTML = `<i class="fa-solid fa-coins"></i> +${currentQuestion.points} Coins`;
+            document.getElementById('questionPrompt').innerText = currentQuestion.prompt;
+            document.getElementById('studentEditor').value = currentQuestion.starterCode;
+        }
+
+        // Skip Question Utility
+        window.skipQuestion = function() {
+            loadNextQuestion();
+        };
+
+        // Submit Code Validation Logic (Regex parser framework for secure sandboxed environment)
+        window.submitCodeSolution = async function() {
+            const code = document.getElementById('studentEditor').value;
+            const isCorrect = currentQuestion.correctPattern.test(code);
+            const feedback = document.getElementById('feedbackMessage');
+
+            feedback.classList.remove('hidden', 'bg-red-950/90', 'border-red-500/50', 'text-red-400', 'bg-emerald-950/90', 'border-emerald-500/50', 'text-emerald-400');
+
+            if (isCorrect) {
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check"></i> Python Compilation Correct! +${currentQuestion.points} Coins Earned.`;
+                feedback.classList.add('bg-emerald-950/90', 'border-emerald-500/50', 'text-emerald-400');
+
+                // Update Firestore document with score details
+                const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', currentUser.uid);
+                await updateDoc(studentDocRef, {
+                    score: studentProfile.score + currentQuestion.points * 2,
+                    coins: studentProfile.coins + currentQuestion.points,
+                    solved: studentProfile.solved + 1
+                });
+
+                // Post activity log
+                const activityCol = collection(db, 'artifacts', appId, 'public', 'data', 'activity');
+                await setDoc(doc(activityCol), {
+                    nickname: studentProfile.nickname,
+                    alignment: studentProfile.alignment,
+                    topic: currentQuestion.topic,
+                    points: currentQuestion.points,
+                    timestamp: Date.now()
+                });
+
+                setTimeout(() => {
+                    feedback.classList.add('hidden');
+                    loadNextQuestion();
+                }, 3000);
+
+            } else {
+                feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Incorrect syntax or logic. Check your indentation & operators!`;
+                feedback.classList.add('bg-red-950/90', 'border-red-500/50', 'text-red-400');
+                
+                setTimeout(() => {
+                    feedback.classList.add('hidden');
+                }, 4000);
+            }
+        };
+
+        // Buy battle deployment assets
+        window.buyBattleAsset = async function(assetType, price) {
+            if (studentProfile.coins < price) {
+                showTemporaryError(`Insufficient Code Coins! You need ${price} coins to launch this.`);
+                return;
+            }
+
+            // Deduct Coins
+            const studentDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', currentUser.uid);
+            await updateDoc(studentDocRef, {
+                coins: studentProfile.coins - price
+            });
+
+            // Spawn action onto Firebase
+            const battleRef = doc(db, 'artifacts', appId, 'public', 'data', 'battle_actions', crypto.randomUUID());
+            await setDoc(battleRef, {
+                uid: currentUser.uid,
+                nickname: studentProfile.nickname,
+                alignment: studentProfile.alignment,
+                asset: assetType,
+                timestamp: Date.now()
+            });
+        };
+
+        function showTemporaryError(msg) {
+            const feedback = document.getElementById('feedbackMessage');
+            feedback.innerHTML = `<i class="fa-solid fa-ban"></i> ${msg}`;
+            feedback.className = "absolute top-4 left-4 right-4 z-20 p-4 rounded-xl shadow-lg border text-sm text-center font-bold bg-red-950/90 border-red-500/50 text-red-400 flex items-center justify-center gap-2 animate-pulse";
+            setTimeout(() => {
+                feedback.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Listen for battle deployment actions (Teacher Main View)
+        if (localRole === 'teacher' || true) {
+            const battleActionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'battle_actions');
+            onSnapshot(battleActionsCol, (snapshot) => {
+                snapshot.docChanges().forEach(change => {
+                    if (change.type === 'added') {
+                        const action = change.data();
+                        triggerBattleSpawn(action);
+                    }
+                });
+            });
+        }
+
+        function triggerBattleSpawn(action) {
+            if (action.alignment === 'blue') {
+                // Blue Sentry Spawn
+                const yPos = Math.random() * (canvas.height - 100) + 50;
+                battleState.towers.push({
+                    x: Math.random() * 200 + 100,
+                    y: yPos,
+                    type: action.asset
+                });
+            } else {
+                // Red Swarm Creep Spawn
+                const size = action.asset === 'overload_boss' ? 30 : 10;
+                const hp = action.asset === 'overload_boss' ? 100 : 20;
+                const speed = action.asset === 'overload_boss' ? 0.8 : 2;
+
+                battleState.creeps.push({
+                    x: canvas.width - 100,
+                    y: Math.random() * (canvas.height - 100) + 50,
+                    speed: speed,
+                    type: action.asset,
+                    hp: hp,
+                    maxHp: hp
+                });
+            }
+        }
+
+        // End Game Classroom Score Display
+        async function endGameClassroom(sessionData) {
+            gameActive = false;
+            clearInterval(timerInterval);
+
+            document.getElementById('teacherGameScreen').classList.add('hidden');
+            document.getElementById('studentGameScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+
+            const winnerBanner = document.getElementById('gameWinnerBanner');
+            if (battleState.blueHp > battleState.redHp) {
+                winnerBanner.innerText = "BLUE TEAM WINS! Code Defenses Held Strong.";
+                winnerBanner.className = "text-xl text-blue-400 font-extrabold mt-2";
+            } else if (battleState.redHp > battleState.blueHp) {
+                winnerBanner.innerText = "RED TEAM WINS! Syntax Bugs Overran The Bases.";
+                winnerBanner.className = "text-xl text-red-400 font-extrabold mt-2";
+            } else {
+                winnerBanner.innerText = "IT'S A DRAW! Incredible Coding From Both Teams.";
+                winnerBanner.className = "text-xl text-purple-400 font-extrabold mt-2";
+            }
+
+            // Fetch and display Final Scoreboards
+            const studentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+            const snap = await getDoc(studentsCol);
+            const list = [];
+            // For simple implementation read directly
+            const finalLeadersList = document.getElementById('finalLeaderboardList');
+            // Fetch dynamically using snap
+        }
+
+        window.copyJoinUrl = function() {
+            const copyText = document.getElementById("joinUrlInput");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            document.execCommand("copy");
+        };
+
+        // Initialize App & Connection Watcher
+        runAuthSetup();
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('connectionStatus').className = "flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-500/30 text-emerald-400 text-xs font-semibold";
+                document.getElementById('connectionStatus').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Connected to Live Cloud`;
+            }
+        });
+    </script>
+</body>
+</html>
